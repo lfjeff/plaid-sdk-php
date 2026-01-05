@@ -11,7 +11,6 @@ use TomorrowIdeas\Plaid\PlaidRequestException;
 
 class Transfers extends AbstractResource
 {
-
 	/**
 	 * Create a new transfer authorization.
 	 *
@@ -26,12 +25,12 @@ class Transfers extends AbstractResource
 	 * @return object
 	 */
 	public function authorizationCreate(
-		string $access_token,   // R
-		string $type,           // R
-		string $account_id,     // R
-		string $network,        // R
-		string $amount,         // R
-		AccountHolder $account_holder,  // R - user object
+		string $access_token,
+		string $type,
+		string $account_id,
+		string $network,
+		string $amount,
+		AccountHolder $account_holder,
 		array $options = [])
     {
         $resolver = new OptionsResolver();
@@ -63,7 +62,6 @@ class Transfers extends AbstractResource
 
 		$params = [
 			"access_token" => $access_token,
-			"idempotency_key" => $idempotency_key,
 			"type" => $type,
 			"account_id" => $account_id,
 			"network" => $network,
@@ -93,6 +91,28 @@ class Transfers extends AbstractResource
 			$this->paramsWithClientCredentials($params)
 		);
 	}
+
+	/**
+	 * Cancel a new transfer authorization.
+	 *
+	 * @param string $authorization_id
+	 * @throws PlaidRequestException
+	 * @return object
+	 */
+	public function authorizationCancel(string $authorization_id)
+    {
+        $params = [
+            'authorization_id' => $authorization_id,
+        ];
+
+		return $this->sendRequest(
+			"post",
+			"transfer/authorization/cancel",
+			$this->paramsWithClientCredentials($params)
+		);
+	}
+
+
 
 
 	/**
