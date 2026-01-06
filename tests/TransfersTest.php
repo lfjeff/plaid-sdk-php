@@ -41,7 +41,7 @@ class TransfersTest extends TestCase
 		);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/authorization/create", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -89,7 +89,7 @@ class TransfersTest extends TestCase
 		$response = $this->getPlaidClient()->transfers->authorizationCancel("authorization_id");
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/authorization/cancel", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -102,7 +102,7 @@ class TransfersTest extends TestCase
 		$response = $this->getPlaidClient()->transfers->get(["transfer_id" => "transfer_id"]);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/get", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -113,7 +113,7 @@ class TransfersTest extends TestCase
 		$response = $this->getPlaidClient()->transfers->get(["authorization_id" => "authorization_id"]);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/get", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -133,7 +133,7 @@ class TransfersTest extends TestCase
 		]);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/list", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -163,7 +163,7 @@ class TransfersTest extends TestCase
 		]);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/event/list", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -185,7 +185,7 @@ class TransfersTest extends TestCase
 		$response = $this->getPlaidClient()->transfers->syncEvents("after_id", 100);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/event/sync", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -199,7 +199,7 @@ class TransfersTest extends TestCase
 		$response = $this->getPlaidClient()->transfers->sweepGet("sweep_id", 100);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/sweep/get", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
@@ -223,7 +223,7 @@ class TransfersTest extends TestCase
 		]);
 
 		$this->assertEquals("POST", $response->method);
-		$this->assertEquals("2020-09-14", $response->version);
+		$this->assertEquals($this->plaidApiVersion, $response->version);
 		$this->assertEquals("application/json", $response->content);
 		$this->assertEquals("/transfer/sweep/list", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);

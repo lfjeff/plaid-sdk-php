@@ -11,6 +11,8 @@ use TomorrowIdeas\Plaid\Plaid;
 
 abstract class TestCase extends PHPUnitTestCase
 {
+    protected $plaidApiVersion = '2020-09-14';
+
 	protected function getPlaidClient(string $environment = "production"): Plaid
 	{
 		$httpClient = new Shuttle([

@@ -87,8 +87,8 @@ class BankTransfersTest extends TestCase
 	public function test_list_bank_transfers(): void
 	{
 		$response = $this->getPlaidClient()->bank_transfers->list(
-			new DateTime("2019-01-01"),
-			new DateTime("2019-01-31"),
+			new DateTime("2019-01-01", new \DateTimeZone('UTC')),
+			new DateTime("2019-01-31", new \DateTimeZone('UTC')),
 			100,
 			500,
 			"asc",
@@ -112,8 +112,8 @@ class BankTransfersTest extends TestCase
 	public function test_get_event_list(): void
 	{
 		$response = $this->getPlaidClient()->bank_transfers->listEvents(
-			new DateTime("2019-01-01"),
-			new DateTime("2019-01-31"),
+			new DateTime("2019-01-01", new \DateTimeZone('UTC')),
+			new DateTime("2019-01-31", new \DateTimeZone('UTC')),
 			"bank_transfer_id",
 			"account_id",
 			"bank_transfer_type",
