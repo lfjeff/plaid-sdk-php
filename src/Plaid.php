@@ -23,6 +23,7 @@ use UnexpectedValueException;
  * @property \TomorrowIdeas\Plaid\Resources\Reports $reports
  * @property \TomorrowIdeas\Plaid\Resources\Sandbox $sandbox
  * @property \TomorrowIdeas\Plaid\Resources\Transactions $transactions
+ * @property \TomorrowIdeas\Plaid\Resources\Transfers $transfers
  * @property \TomorrowIdeas\Plaid\Resources\Webhooks $webhooks
  */
 class Plaid

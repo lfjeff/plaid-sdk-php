@@ -47,7 +47,7 @@ class Transfers extends AbstractResource
             'test_clock_id' => null,
             'ruleset_key' => null,
         ]);
-        $resolver->setAllowedTypes('currency_code', ['null', Device::class]);
+        $resolver->setAllowedTypes('currency_code', 'string');
 
         $resolver->setAllowedTypes('ledger_id', ['null', 'string']);
         $resolver->setAllowedTypes('ach_class', ['null', 'string']);
@@ -55,6 +55,7 @@ class Transfers extends AbstractResource
         $resolver->setAllowedTypes('device', ['null', Device::class]);
         $resolver->setAllowedTypes('idempotency_key', ['null', 'string']);
         $resolver->setAllowedTypes('user_present', ['null', 'bool']);
+        $resolver->setAllowedTypes('originator_client_id', ['null', 'string']);
         $resolver->setAllowedTypes('test_clock_id', ['null', 'string']);
         $resolver->setAllowedTypes('ruleset_key', ['null', 'string']);
 
@@ -66,24 +67,15 @@ class Transfers extends AbstractResource
 			"account_id" => $account_id,
 			"network" => $network,
 			"amount" => $amount,
-			"user" => $account_holder->toArray(),
+            "user" => $account_holder->toArray(),
+
 			"iso_currency_code" => $options['currency_code'],
 		];
 
-        $optionsKeys = [
-            'ledger_id',
-            'ach_class',
-            'wire_details',
-            'device',
-            'idempotency_key',
-            'user_present',
-            'test_clock_id',
-            'ruleset_key',
-        ];
+        $optionsKeys = $resolver->getDefinedOptions();
+        $this->deleteArrayValue($optionsKeys, 'currency_code');
 
-        foreach ($optionsKeys as $key) {
-            $params[$key] = $options[$key];
-        }
+        $this->buildParamsFromOptions($params, $options, $optionsKeys);
 
 		return $this->sendRequest(
 			"post",
@@ -151,15 +143,8 @@ class Transfers extends AbstractResource
 			"description" => $description,
 		];
 
-        $optionsKeys = [
-            'metadata',
-            'test_clock_id',
-            'facilitator_fee',
-        ];
-
-        foreach ($optionsKeys as $key) {
-            $params[$key] = $options[$key];
-        }
+        $optionsKeys = $resolver->getDefinedOptions();
+        $this->buildParamsFromOptions($params, $options, $optionsKeys);
 
 		return $this->sendRequest(
 			"post",
@@ -187,13 +172,8 @@ class Transfers extends AbstractResource
 			"transfer_id" => $transfer_id
         ];
 
-        $optionsKeys = [
-            'reason_code',
-        ];
-
-        foreach ($optionsKeys as $key) {
-            $params[$key] = $options[$key];
-        }
+        $optionsKeys = $resolver->getDefinedOptions();
+        $this->buildParamsFromOptions($params, $options, $optionsKeys);
 
 		return $this->sendRequest(
 			"post",
@@ -217,20 +197,14 @@ class Transfers extends AbstractResource
             'transfer_id' => null,
             'authorization_id' => null,
         ]);
-        $resolver->setAllowedTypes('transfer_id', 'string');
-        $resolver->setAllowedTypes('authorization_id', 'string');
+        $resolver->setAllowedTypes('transfer_id', ['null', 'string']);
+        $resolver->setAllowedTypes('authorization_id', ['null', 'string']);
         $options = $resolver->resolve($options);
 
 		$params = [];
 
-        $optionsKeys = [
-            'transfer_id',
-            'authorization_id',
-        ];
-
-        foreach ($optionsKeys as $key) {
-            $params[$key] = $options[$key];
-        }
+        $optionsKeys = $resolver->getDefinedOptions();
+        $this->buildParamsFromOptions($params, $options, $optionsKeys);
 
 		return $this->sendRequest(
 			"post",
@@ -264,28 +238,10 @@ class Transfers extends AbstractResource
         $resolver->setAllowedTypes('funding_account_id', ['null', 'string']);
         $options = $resolver->resolve($options);
 
-        if ($options['start_date']) {
-            $options['start_date'] = $options['start_date']->format(DATE_RFC3339);
-        }
-
-        if ($options['end_date']) {
-            $options['end_date'] = $options['end_date']->format(DATE_RFC3339);
-        }
-
         $params = [];
 
-        $optionsKeys = [
-            'start_date',
-            'end_date',
-            'count',
-            'offset',
-            'originator_client_id',
-            'funding_account_id',
-        ];
-
-        foreach ($optionsKeys as $key) {
-            $params[$key] = $options[$key];
-        }
+        $optionsKeys = $resolver->getDefinedOptions();
+        $this->buildParamsFromOptions($params, $options, $optionsKeys);
 
 		return $this->sendRequest(
 			"post",
@@ -472,6 +428,24 @@ class Transfers extends AbstractResource
 		);
 	}
 
+    private function buildParamsFromOptions(array &$params, array $options, array $optionsKeys): void
+    {
+        foreach ($optionsKeys as $key) {
+            if ($options[$key]) {
+                if (is_object($options[$key]) && method_exists($options[$key], 'toArray')) {
+                    $params[$key] = $options[$key]->toArray();
+                } elseif ($options[$key] instanceof \DateTimeInterface) {
+                    $params[$key] = $options[$key]->setTimezone(new \DateTimeZone('UTC'))->format(DATE_RFC3339);
+                } else {
+                    $params[$key] = $options[$key];
+                }
+            }
+        }
+    }
 
-
+    private function deleteArrayValue(array &$array, $value): void
+    {
+        $index = array_search($value, $array);
+        unset($array[$index]);
+    }
 }
