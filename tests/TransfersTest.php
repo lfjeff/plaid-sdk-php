@@ -146,83 +146,100 @@ class TransfersTest extends TestCase
 		$this->assertEquals("funding_account_id", $response->params->funding_account_id);
 	}
 
-    /* jjj
-	public function test_get_event_list(): void
+	public function test_list_events(): void
 	{
-		$response = $this->getPlaidClient()->bank_transfers->listEvents(
-			new DateTime("2019-01-01"),
-			new DateTime("2019-01-31"),
-			"bank_transfer_id",
-			"account_id",
-			"bank_transfer_type",
-			["type1"],
-			100,
-			500,
-			"asc",
-			"origination_account_id"
-		);
+		$response = $this->getPlaidClient()->transfers->listEvents([
+			'start_date' => new DateTime("2019-01-01", new \DateTimeZone('UTC')),
+			'end_date' => new DateTime("2019-01-31", new \DateTimeZone('UTC')),
+			'transfer_id' => 'transfer_id',
+			'account_id' => 'account_id',
+			'transfer_type' => 'transfer_type',
+            'event_types' => ["type1"],
+            'sweep_id' => 'sweep_id',
+			'count' => 100,
+			'offset' => 500,
+			'originator_client_id' => 'originator_client_id',
+			'funding_account_id' => 'funding_account_id',
+		]);
 
 		$this->assertEquals("POST", $response->method);
 		$this->assertEquals("2020-09-14", $response->version);
 		$this->assertEquals("application/json", $response->content);
-		$this->assertEquals("/bank_transfer/event/list", $response->path);
+		$this->assertEquals("/transfer/event/list", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
 		$this->assertEquals("secret", $response->params->secret);
 		$this->assertEquals("2019-01-01T00:00:00+00:00", $response->params->start_date);
 		$this->assertEquals("2019-01-31T00:00:00+00:00", $response->params->end_date);
-		$this->assertEquals("bank_transfer_id", $response->params->bank_transfer_id);
+		$this->assertEquals("transfer_id", $response->params->transfer_id);
 		$this->assertEquals("account_id", $response->params->account_id);
-		$this->assertEquals("bank_transfer_type", $response->params->bank_transfer_type);
+		$this->assertEquals("transfer_type", $response->params->transfer_type);
+		$this->assertEquals(['type1'], $response->params->event_types);
 		$this->assertEquals(100, $response->params->count);
 		$this->assertEquals(500, $response->params->offset);
-		$this->assertEquals("asc", $response->params->direction);
-		$this->assertEquals("origination_account_id", $response->params->origination_account_id);
+		$this->assertEquals("originator_client_id", $response->params->originator_client_id);
+		$this->assertEquals("funding_account_id", $response->params->funding_account_id);
 	}
 
 	public function test_sync_events(): void
 	{
-		$response = $this->getPlaidClient()->bank_transfers->syncEvents("after_id", 100);
+		$response = $this->getPlaidClient()->transfers->syncEvents("after_id", 100);
 
 		$this->assertEquals("POST", $response->method);
 		$this->assertEquals("2020-09-14", $response->version);
 		$this->assertEquals("application/json", $response->content);
-		$this->assertEquals("/bank_transfer/event/sync", $response->path);
+		$this->assertEquals("/transfer/event/sync", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
 		$this->assertEquals("secret", $response->params->secret);
 		$this->assertEquals("after_id", $response->params->after_id);
 		$this->assertEquals(100, $response->params->count);
 	}
 
-	public function test_migrate_account(): void
+	public function test_sweep_get(): void
 	{
-		$response = $this->getPlaidClient()->bank_transfers->migrateAccount(
-			"account_number",
-			"routing_number",
-			"account_type"
-		);
+		$response = $this->getPlaidClient()->transfers->sweepGet("sweep_id", 100);
 
 		$this->assertEquals("POST", $response->method);
 		$this->assertEquals("2020-09-14", $response->version);
 		$this->assertEquals("application/json", $response->content);
-		$this->assertEquals("/bank_transfer/migrate_account", $response->path);
+		$this->assertEquals("/transfer/sweep/get", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
 		$this->assertEquals("secret", $response->params->secret);
-		$this->assertEquals("account_number", $response->params->account_number);
-		$this->assertEquals("routing_number", $response->params->routing_number);
-		$this->assertEquals("account_type", $response->params->account_type);
+		$this->assertEquals("sweep_id", $response->params->sweep_id);
 	}
 
-	public function test_get_account_balance(): void
+	public function test_sweep_list(): void
 	{
-		$response = $this->getPlaidClient()->bank_transfers->getOriginationAccountBalance("origination_account_id");
+		$response = $this->getPlaidClient()->transfers->sweepList([
+			'start_date' => new DateTime("2019-01-01", new \DateTimeZone('UTC')),
+			'end_date' => new DateTime("2019-01-31", new \DateTimeZone('UTC')),
+			'count' => 100,
+			'offset' => 500,
+			'amount' => '123.45',
+			'status' => 'status',
+			'originator_client_id' => 'originator_client_id',
+			'funding_account_id' => 'funding_account_id',
+			'transfer_id' => 'transfer_id',
+			'trigger' => 'trigger',
+		]);
 
 		$this->assertEquals("POST", $response->method);
 		$this->assertEquals("2020-09-14", $response->version);
 		$this->assertEquals("application/json", $response->content);
-		$this->assertEquals("/bank_transfer/balance/get", $response->path);
+		$this->assertEquals("/transfer/sweep/list", $response->path);
 		$this->assertEquals("client_id", $response->params->client_id);
 		$this->assertEquals("secret", $response->params->secret);
-		$this->assertEquals("origination_account_id", $response->params->origination_account_id);
-    }
-*/
+		$this->assertEquals("2019-01-01T00:00:00+00:00", $response->params->start_date);
+		$this->assertEquals("2019-01-31T00:00:00+00:00", $response->params->end_date);
+		$this->assertEquals(100, $response->params->count);
+		$this->assertEquals(500, $response->params->offset);
+		$this->assertEquals('123.45', $response->params->amount);
+		$this->assertEquals('status', $response->params->status);
+		$this->assertEquals("originator_client_id", $response->params->originator_client_id);
+		$this->assertEquals("funding_account_id", $response->params->funding_account_id);
+		$this->assertEquals("transfer_id", $response->params->transfer_id);
+		$this->assertEquals("trigger", $response->params->trigger);
+	}
+
+
+
 }

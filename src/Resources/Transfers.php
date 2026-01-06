@@ -284,32 +284,10 @@ class Transfers extends AbstractResource
         $resolver->setAllowedTypes('funding_account_id', ['null', 'string']);
         $options = $resolver->resolve($options);
 
-        if ($options['start_date']) {
-            $options['start_date'] = $options['start_date']->format(DATE_RFC3339);
-        }
-
-        if ($options['end_date']) {
-            $options['end_date'] = $options['end_date']->format(DATE_RFC3339);
-        }
-
         $params = [];
 
-        $optionsKeys = [
-            'start_date',
-            'end_date',
-            'transfer_id',
-            'account_id',
-            'transfer_type',
-            'event_types',
-            'count',
-            'offset',
-            'originator_client_id',
-            'funding_account_id',
-        ];
-
-        foreach ($optionsKeys as $key) {
-            $params[$key] = $options[$key];
-        }
+        $optionsKeys = $resolver->getDefinedOptions();
+        $this->buildParamsFromOptions($params, $options, $optionsKeys);
 
 		return $this->sendRequest(
 			"post",
@@ -339,7 +317,6 @@ class Transfers extends AbstractResource
 		);
 	}
 
-
 	/**
 	 * Fetches a sweep corresponding to the given sweep_id.
 	 *
@@ -359,7 +336,6 @@ class Transfers extends AbstractResource
 			$this->paramsWithClientCredentials($params)
 		);
 	}
-
 
 	/**
 	 * Fetch sweeps matching the given filters.
@@ -394,32 +370,10 @@ class Transfers extends AbstractResource
         $resolver->setAllowedTypes('trigger', ['null', 'string']);
         $options = $resolver->resolve($options);
 
-        if ($options['start_date']) {
-            $options['start_date'] = $options['start_date']->format(DATE_RFC3339);
-        }
-
-        if ($options['end_date']) {
-            $options['end_date'] = $options['end_date']->format(DATE_RFC3339);
-        }
-
         $params = [];
 
-        $optionsKeys = [
-            'start_date',
-            'end_date',
-            'count',
-            'offset',
-            'amount',
-            'status',
-            'originator_client_id',
-            'funding_account_id',
-            'transfer_id',
-            'trigger',
-        ];
-
-        foreach ($optionsKeys as $key) {
-            $params[$key] = $options[$key];
-        }
+        $optionsKeys = $resolver->getDefinedOptions();
+        $this->buildParamsFromOptions($params, $options, $optionsKeys);
 
 		return $this->sendRequest(
 			"post",
