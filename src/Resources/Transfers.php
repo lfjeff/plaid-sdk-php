@@ -295,101 +295,90 @@ class Transfers extends AbstractResource
 	}
 
 	/**
-	 * Get list of bank transfer events.
+	 * Get list of transfer events.
 	 *
-	 * @param DateTime|null $start_date
-	 * @param DateTime|null $end_date
-	 * @param string|null $bank_transfer_id
-	 * @param string|null $account_id
-	 * @param string|null $bank_transfer_type
-	 * @param array<string> $event_type
-	 * @param integer|null $count
-	 * @param integer|null $offset
-	 * @param string|null $direction
-	 * @param string|null $origination_account_id
+	 * @param array $options
 	 * @return object
-	 */
-	public function listEvents(
-		?DateTime $start_date = null,
-		?DateTime $end_date = null,
-		?string $bank_transfer_id = null,
-		?string $account_id = null,
-		?string $bank_transfer_type = null,
-		array $event_type = [],
-		?int $count = null,
-		?int $offset = null,
-		?string $direction = null,
-		?string $origination_account_id = null): object
-	{
-		$params = [];
+     */
+	public function listEvents(array $options = []): object
+    {
+        $resolver = new OptionsResolver();
+        $resolver->setDefaults([
+            'start_date' => null,
+            'end_date' => null,
+            'transfer_id' => null,
+            'account_id' => null,
+            'transfer_type' => null,
+            'event_types' => null,
+            'sweep_id' => null,
+            'count' => 25,
+            'offset' => 0,
+            'originator_client_id' => null,
+            'funding_account_id' => null,
+        ]);
+        $resolver->setAllowedTypes('start_date', ['null', \DateTimeInterface::class]);
+        $resolver->setAllowedTypes('end_date', ['null', \DateTimeInterface::class]);
+        $resolver->setAllowedTypes('transfer_id', ['null', 'string']);
+        $resolver->setAllowedTypes('account_id', ['null', 'string']);
+        $resolver->setAllowedTypes('transfer_type', ['null', 'string']);
+        $resolver->setAllowedTypes('event_types', ['null', 'string[]']);
+        $resolver->setAllowedTypes('count', 'int');
+        $resolver->setAllowedTypes('offset', 'int');
+        $resolver->setAllowedTypes('originator_client_id', ['null', 'string']);
+        $resolver->setAllowedTypes('funding_account_id', ['null', 'string']);
+        $options = $resolver->resolve($options);
 
-		if( $start_date ){
-			$params["start_date"] = $start_date->format("c");
-		}
+        if ($options['start_date']) {
+            $options['start_date'] = $options['start_date']->format(DATE_RFC3339);
+        }
 
-		if( $end_date ){
-			$params["end_date"] = $end_date->format("c");
-		}
+        if ($options['end_date']) {
+            $options['end_date'] = $options['end_date']->format(DATE_RFC3339);
+        }
 
-		if( $bank_transfer_id ){
-			$params["bank_transfer_id"] = $bank_transfer_id;
-		}
+        $params = [];
 
-		if( $account_id ){
-			$params["account_id"] = $account_id;
-		}
+        $optionsKeys = [
+            'start_date',
+            'end_date',
+            'transfer_id',
+            'account_id',
+            'transfer_type',
+            'event_types',
+            'count',
+            'offset',
+            'originator_client_id',
+            'funding_account_id',
+        ];
 
-		if( $bank_transfer_type ){
-			$params["bank_transfer_type"] = $bank_transfer_type;
-		}
-
-		if( $event_type ){
-			$params["event_type"] = $event_type;
-		}
-
-		if( $count ){
-			$params["count"] = $count;
-		}
-
-		if( $offset ){
-			$params["offset"] = $offset;
-		}
-
-		if( $direction ){
-			$params["direction"] = $direction;
-		}
-
-		if( $origination_account_id ){
-			$params["origination_account_id"] = $origination_account_id;
-		}
+        foreach ($optionsKeys as $key) {
+            $params[$key] = $options[$key];
+        }
 
 		return $this->sendRequest(
 			"post",
-			"bank_transfer/event/list",
+			"transfer/event/list",
 			$this->paramsWithClientCredentials($params)
 		);
 	}
 
 	/**
-	 * Sync bank transfer events.
+	 * Sync transfer events.
 	 *
 	 * @param string $after_id
-	 * @param integer|null $count
+	 * @param integer $count
 	 * @return object
 	 */
-	public function syncEvents(string $after_id, ?int $count = null): object
+	public function syncEvents(string $after_id, int $count = 100): object
 	{
 		$params = [
-			"after_id" => $after_id
-		];
-
-		if( $count ){
-			$params["count"] = $count;
-		}
+			'after_id' => $after_id,
+            'count' => $count,
+        ];
 
 		return $this->sendRequest(
 			"post",
-			"bank_transfer/event/sync",
+			"transfer/event/sync",
 			$this->paramsWithClientCredentials($params)
 		);
 	}
