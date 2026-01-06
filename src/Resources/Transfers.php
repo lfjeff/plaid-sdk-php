@@ -31,7 +31,7 @@ class Transfers extends AbstractResource
 		string $network,
 		string $amount,
 		AccountHolder $account_holder,
-		array $options = [])
+		array $options = []): object
     {
         $resolver = new OptionsResolver();
         $resolver->setDefaults([
@@ -99,7 +99,7 @@ class Transfers extends AbstractResource
 	 * @throws PlaidRequestException
 	 * @return object
 	 */
-	public function authorizationCancel(string $authorization_id)
+	public function authorizationCancel(string $authorization_id): object
     {
         $params = [
             'authorization_id' => $authorization_id,
@@ -113,160 +113,183 @@ class Transfers extends AbstractResource
 	}
 
 
-
-
 	/**
-	 * Create a new bank transfer.
+	 * Create a new transfer.
 	 *
 	 * @param string $access_token
-	 * @param string $idempotency_key
-	 * @param string $type
 	 * @param string $account_id
-	 * @param string $network
+	 * @param string $authorization_id
 	 * @param string $amount
-	 * @param string $currency_code
-	 * @param AccountHolder $account_holder
 	 * @param string $description
-	 * @param string $ach_class
-	 * @param string $custom_tag
-	 * @param array $metadata
-	 * @param string $origination_account_id
+	 * @param array $options
 	 * @throws PlaidRequestException
 	 * @return object
 	 */
 	public function create(
 		string $access_token,
-		string $idempotency_key,
-		string $type,
 		string $account_id,
-		string $network,
 		string $amount,
-		string $currency_code,
-		AccountHolder $account_holder,
 		string $description,
-		string $ach_class = null,
-		string $custom_tag = null,
-		array $metadata = [],
-		string $origination_account_id = null): object
-	{
+		array $options = []): object
+    {
+        $resolver = new OptionsResolver();
+        $resolver->setDefaults([
+            'metadata' => [],
+            'test_clock_id' => null,
+            'facilitator_fee' => null,
+        ]);
+        $resolver->setAllowedTypes('metadata', 'string[]');
+        $resolver->setAllowedTypes('test_clock_id', ['null', 'string']);
+        $resolver->setAllowedTypes('facilitator_fee', ['null', 'string']);
+
+        $options = $resolver->resolve($options);
+
 		$params = [
 			"access_token" => $access_token,
-			"idempotency_key" => $idempotency_key,
-			"type" => $type,
 			"account_id" => $account_id,
-			"network" => $network,
 			"amount" => $amount,
-			"iso_currency_code" => $currency_code,
-			"description" => \substr($description, 0, 8),
-			"user" => $account_holder->toArray(),
-			"metadata" => $metadata ? (object) $metadata : null
+			"description" => $description,
 		];
 
-		if( $ach_class ){
-			$params["ach_class"] = $ach_class;
-		}
+        $optionsKeys = [
+            'metadata',
+            'test_clock_id',
+            'facilitator_fee',
+        ];
 
-		if( $custom_tag ){
-			$params["custom_tag"] = $custom_tag;
-		}
-
-		if( $origination_account_id ){
-			$params["origination_account_id"] = $origination_account_id;
-		}
+        foreach ($optionsKeys as $key) {
+            $params[$key] = $options[$key];
+        }
 
 		return $this->sendRequest(
 			"post",
-			"bank_transfer/create",
+			"transfer/create",
 			$this->paramsWithClientCredentials($params)
 		);
 	}
 
 	/**
-	 * Cancel a bank transfer.
+	 * Cancel a transfer.
 	 *
-	 * @param string $bank_transfer_id
+	 * @param string $transfer_id
 	 * @return object
 	 */
-	public function cancel(string $bank_transfer_id): object
-	{
+	public function cancel(string $transfer_id, array $options = []): object
+    {
+        $resolver = new OptionsResolver();
+        $resolver->setDefaults([
+            'reason_code' => null,
+        ]);
+        $resolver->setAllowedTypes('reason_code', 'string');
+        $options = $resolver->resolve($options);
+
 		$params = [
-			"bank_transfer_id" => $bank_transfer_id
-		];
+			"transfer_id" => $transfer_id
+        ];
+
+        $optionsKeys = [
+            'reason_code',
+        ];
+
+        foreach ($optionsKeys as $key) {
+            $params[$key] = $options[$key];
+        }
 
 		return $this->sendRequest(
 			"post",
-			"bank_transfer/cancel",
+			"transfer/cancel",
 			$this->paramsWithClientCredentials($params)
 		);
 	}
 
 	/**
-	 * Get details about a bank transfer.
+     * Get details about a transfer.
+     *
+     * One of transfer_id or authorization_id must be specified, but not both.
 	 *
-	 * @param string $bank_transfer_id
+	 * @param array $options
 	 * @return object
 	 */
-	public function get(string $bank_transfer_id): object
-	{
-		$params = [
-			"bank_transfer_id" => $bank_transfer_id
-		];
+	public function get(array $options = []): object
+    {
+        $resolver = new OptionsResolver();
+        $resolver->setDefaults([
+            'transfer_id' => null,
+            'authorization_id' => null,
+        ]);
+        $resolver->setAllowedTypes('transfer_id', 'string');
+        $resolver->setAllowedTypes('authorization_id', 'string');
+        $options = $resolver->resolve($options);
 
-		return $this->sendRequest(
-			"post",
-			"bank_transfer/get",
-			$this->paramsWithClientCredentials($params)
-		);
-	}
-
-	/**
-	 * Get list of bank transfers.
-	 *
-	 * @param DateTime|null $start_date
-	 * @param DateTime|null $end_date
-	 * @param integer|null $count
-	 * @param integer|null $offset
-	 * @param string|null $direction
-	 * @param string|null $origination_account_id
-	 * @return object
-	 */
-	public function list(
-		?DateTime $start_date = null,
-		?DateTime $end_date = null,
-		?int $count = null,
-		?int $offset = null,
-		?string $direction = null,
-		?string $origination_account_id = null): object
-	{
 		$params = [];
 
-		if( $start_date ){
-			$params["start_date"] = $start_date->format("c");
-		}
+        $optionsKeys = [
+            'transfer_id',
+            'authorization_id',
+        ];
 
-		if( $end_date ){
-			$params["end_date"] = $end_date->format("c");
-		}
-
-		if( $count ){
-			$params["count"] = $count;
-		}
-
-		if( $offset ){
-			$params["offset"] = $offset;
-		}
-
-		if( $direction ){
-			$params["direction"] = $direction;
-		}
-
-		if( $origination_account_id ){
-			$params["origination_account_id"] = $origination_account_id;
-		}
+        foreach ($optionsKeys as $key) {
+            $params[$key] = $options[$key];
+        }
 
 		return $this->sendRequest(
 			"post",
-			"bank_transfer/list",
+			"transfer/get",
+			$this->paramsWithClientCredentials($params)
+		);
+	}
+
+	/**
+	 * Get list of transfers.
+	 *
+	 * @param array $options
+	 * @return object
+	 */
+	public function list(array $options = []): object
+    {
+        $resolver = new OptionsResolver();
+        $resolver->setDefaults([
+            'start_date' => null,
+            'end_date' => null,
+            'count' => 25,
+            'offset' => 0,
+            'originator_client_id' => null,
+            'funding_account_id' => null,
+        ]);
+        $resolver->setAllowedTypes('start_date', ['null', \DateTimeInterface::class]);
+        $resolver->setAllowedTypes('end_date', ['null', \DateTimeInterface::class]);
+        $resolver->setAllowedTypes('count', 'int');
+        $resolver->setAllowedTypes('offset', 'int');
+        $resolver->setAllowedTypes('originator_client_id', ['null', 'string']);
+        $resolver->setAllowedTypes('funding_account_id', ['null', 'string']);
+        $options = $resolver->resolve($options);
+
+        if ($options['start_date']) {
+            $options['start_date'] = $options['start_date']->format(DATE_RFC3339);
+        }
+
+        if ($options['end_date']) {
+            $options['end_date'] = $options['end_date']->format(DATE_RFC3339);
+        }
+
+        $params = [];
+
+        $optionsKeys = [
+            'start_date',
+            'end_date',
+            'count',
+            'offset',
+            'originator_client_id',
+            'funding_account_id',
+        ];
+
+        foreach ($optionsKeys as $key) {
+            $params[$key] = $options[$key];
+        }
+
+		return $this->sendRequest(
+			"post",
+			"transfer/list",
 			$this->paramsWithClientCredentials($params)
 		);
 	}
