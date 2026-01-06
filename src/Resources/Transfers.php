@@ -383,50 +383,95 @@ class Transfers extends AbstractResource
 		);
 	}
 
+
 	/**
-	 * Migrate an account.
+	 * Fetches a sweep corresponding to the given sweep_id.
 	 *
-	 * @param string $account_number
-	 * @param string $routing_number
-	 * @param string $account_type
+	 * @param string $after_id
+	 * @param integer $count
 	 * @return object
 	 */
-	public function migrateAccount(
-		string $account_number,
-		string $routing_number,
-		string $account_type): object
+	public function sweepGet(string $sweep_id): object
 	{
 		$params = [
-			"account_number" => $account_number,
-			"routing_number" => $routing_number,
-			"account_type" => $account_type
-		];
+			'sweep_id' => $sweep_id,
+        ];
 
 		return $this->sendRequest(
 			"post",
-			"bank_transfer/migrate_account",
+			"transfer/sweep/get",
 			$this->paramsWithClientCredentials($params)
 		);
 	}
+
 
 	/**
-	 * Get the origination account balance.
+	 * Fetch sweeps matching the given filters.
 	 *
-	 * @param string|null $origination_account_id
+	 * @param array $options
 	 * @return object
-	 */
-	public function getOriginationAccountBalance(string $origination_account_id = null): object
-	{
-		$params = [];
+     */
+	public function sweepList(array $options = []): object
+    {
+        $resolver = new OptionsResolver();
+        $resolver->setDefaults([
+            'start_date' => null,
+            'end_date' => null,
+            'count' => 25,
+            'offset' => 0,
+            'amount' => null,
+            'status' => null,
+            'originator_client_id' => null,
+            'funding_account_id' => null,
+            'transfer_id' => null,
+            'trigger' => null,
+        ]);
+        $resolver->setAllowedTypes('start_date', ['null', \DateTimeInterface::class]);
+        $resolver->setAllowedTypes('end_date', ['null', \DateTimeInterface::class]);
+        $resolver->setAllowedTypes('count', 'int');
+        $resolver->setAllowedTypes('offset', 'int');
+        $resolver->setAllowedTypes('amount', ['null', 'string']);
+        $resolver->setAllowedTypes('status', ['null', 'string']);
+        $resolver->setAllowedTypes('originator_client_id', ['null', 'string']);
+        $resolver->setAllowedTypes('funding_account_id', ['null', 'string']);
+        $resolver->setAllowedTypes('transfer_id', ['null', 'string']);
+        $resolver->setAllowedTypes('trigger', ['null', 'string']);
+        $options = $resolver->resolve($options);
 
-		if( $origination_account_id ){
-			$params["origination_account_id"] = $origination_account_id;
-		}
+        if ($options['start_date']) {
+            $options['start_date'] = $options['start_date']->format(DATE_RFC3339);
+        }
+
+        if ($options['end_date']) {
+            $options['end_date'] = $options['end_date']->format(DATE_RFC3339);
+        }
+
+        $params = [];
+
+        $optionsKeys = [
+            'start_date',
+            'end_date',
+            'count',
+            'offset',
+            'amount',
+            'status',
+            'originator_client_id',
+            'funding_account_id',
+            'transfer_id',
+            'trigger',
+        ];
+
+        foreach ($optionsKeys as $key) {
+            $params[$key] = $options[$key];
+        }
 
 		return $this->sendRequest(
 			"post",
-			"bank_transfer/balance/get",
+			"transfer/sweep/list",
 			$this->paramsWithClientCredentials($params)
 		);
 	}
+
+
+
 }
